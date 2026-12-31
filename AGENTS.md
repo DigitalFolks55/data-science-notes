@@ -41,8 +41,9 @@ Primary learning materials are Jupyter Notebooks (`.ipynb`) combining conceptual
 
 - Write all `.md` documentation files in **Obsidian-compatible Markdown** (standard Markdown headings, tables, callouts, and relative links).
 - Use relative, URL-encoded links (for example, `[Python fundamental - Class.ipynb](Python%20fundamental%20-%20Class.ipynb)`) so links work cleanly in both Obsidian and GitHub.
+- Keep the root index (`index.md`) up to date whenever top-level topic folders are added, renamed, or removed—linking each topic to its folder index (`<topic>/<topic>.md`, such as `[python/python.md](python/python.md)`).
 - Keep folder index files (`<folder>/<folder>.md`, such as `python/python.md` and `python/fundamental/fundamental.md`) up to date whenever notebooks, notes, or subfolders are added, renamed, or removed—include both the link and a concise description.
-- Update `README.md` whenever top-level structure, setup instructions, or major topics change.
+- Update `README.md` whenever repository overview, setup instructions, or workflow documentation changes.
 - Do not commit local Obsidian workspace settings (`.obsidian/` is ignored via `.gitignore`).
 
 ## Dependency Policy
@@ -79,5 +80,5 @@ For each lecture-note task:
 1. Clarify missing inputs upfront (target folder, lecture title/subtitle, and topic list) if not already provided.
 2. Author or update the notebook following `utils/Jupyter notebook template.ipynb`.
 3. Verify code cells in the `ds-notes` environment and save the notebook with cleared outputs.
-4. Update the relevant folder index `.md` file(s) and `README.md` (if applicable).
+4. Update the root index (`index.md`), relevant folder index `.md` file(s), and `README.md` (if applicable).
 5. Report what was created or updated, any extra topics added, and any follow-up recommendations.
