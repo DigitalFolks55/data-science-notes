@@ -2,13 +2,52 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, edited, synchronize, reopened]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  clear-notebook-outputs:
+  validate-pr-title:
     runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title for semantic versioning
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import sys
+
+          title = os.environ.get("PR_TITLE", "").strip()
+          pattern = re.compile(
+              r"^(feat|fix|docs|refactor|perf|build|chore|ci|style|test|revert)"
+              r"(\([A-Za-z0-9._/-]+\))?"
+              r"(!)?:\s+\S.*$"
+          )
+
+          if not pattern.match(title):
+              print(f"::error::Invalid PR title: '{title}'")
+              print("PR title must follow Conventional Commits: <type>(<optional scope>)[!]: <description>")
+              print("Allowed types:")
+              print("  - Major bump: <type>!: or <type>(<scope>)!: (breaking change)")
+              print("  - Minor bump: feat")
+              print("  - Patch bump: fix, docs, refactor, perf, build, chore, ci, style, test, revert")
+              print("Examples:")
+              print("  feat(python): add fundamental class lecture notebook")
+              print("  fix(docs): repair broken links in python.md")
+              print("  feat!: reorganize curriculum into modular tracks")
+              sys.exit(1)
+
+          print(f"Valid PR title: {title}")
+          PY
+
+  clear-notebook-outputs:
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out pull request branch
         uses: actions/checkout@v4
