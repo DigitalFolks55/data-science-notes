@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  clear-notebook-outputs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request branch
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - name: Clear Jupyter notebook outputs
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          notebooks = subprocess.check_output(
+              ['git', 'ls-files', '-z', '--', '*.ipynb']
+          ).decode().split('\0')
+          for name in filter(None, notebooks):
+              path = Path(name)
+              notebook = json.loads(path.read_text(encoding='utf-8'))
+              cells = [cell for cell in notebook.get('cells', [])
+                       if cell.get('cell_type') == 'code' and cell.get('outputs')]
+              if cells:
+                  for cell in cells:
+                      cell['outputs'] = []
+                  path.write_text(json.dumps(notebook, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+          PY
+
+      - name: Commit cleaned notebooks
+        run: |
+          git ls-files -z -- '*.ipynb' | xargs -0 -r git add --
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Clear notebook outputs'
+            git push
+          fi
